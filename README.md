@@ -72,7 +72,7 @@ powershell -NoProfile -Command "Expand-Archive -Force '%TEMP%\maven.zip' 'C:\mav
 ### Langkah 2: Daftarkan Maven ke `PATH` dan Verifikasi Instalasi
 
 ```cmd
-set "PATH=C:\mavenpache-maven-3.9.16in;%PATH%"
+set "PATH=C:\maven\apache-maven-3.9.16\bin;%PATH%"
 powershell -NoProfile -Command "$p=[Environment]::GetEnvironmentVariable('Path','User'); if($p -notlike '*C:\mavenpache-maven-3.9.16in*'){[Environment]::SetEnvironmentVariable('Path', $p + ';C:\mavenpache-maven-3.9.16in', 'User')}"
 mvn -v
 ```
