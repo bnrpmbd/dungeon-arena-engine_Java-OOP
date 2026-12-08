@@ -1,0 +1,114 @@
+classDiagram
+    direction LR
+    class GameSession {
+        -String sessionId
+        -TurnPhase phase
+        -int turnNumber
+        +isOver() boolean
+        +advancePhase() void
+    }
+    class Room {
+        -String id
+        -Tile[][] tiles
+        -List~Trap~ traps
+        +getTileCount() int
+        +destroy() void
+    }
+    class Tile
+    class Trap
+    class BattleLog {
+        -List~String~ entries
+        +record(String) void
+        +entries() List~String~
+    }
+    class Combatant {
+        <<interface>>
+        +takeDamage(int, DamageType) void
+        +addStatus(StatusEffect) void
+        +canReceiveStatus() boolean
+        +spendMana(int) void
+        +tickStatuses() void
+    }
+    class AbstractCombatant {
+        <<abstract>>
+        #int hp
+        -int mana
+        +isAlive() boolean
+    }
+    class Hero {
+        -Weapon equipped
+        +attack(Combatant, DamageCalculator) int
+    }
+    class Enemy
+    class TrainingDummy
+    class Weapon {
+        -int power
+    }
+    class DamageCalculator {
+        -RandomGenerator random
+        +compute(int, DamageType) int
+    }
+    class RandomGenerator {
+        <<interface>>
+        +nextDouble() double
+    }
+    class CombatLogger {
+        <<interface>>
+        +log(String) void
+    }
+    class BattleEngine {
+        +playTurn(Combatant, Combatant, Skill) void
+    }
+    class Skill {
+        <<interface>>
+        +manaCost() int
+        +execute(Combatant, Combatant, CombatLogger) void
+    }
+    class AbstractSkill {
+        <<abstract>>
+    }
+    class SlashSkill
+    class FireballSkill
+    class PoisonArrowSkill
+    class SkillRule {
+        <<annotation>>
+        manaCost
+        cooldownTurns
+        damageType
+    }
+    class StatusEffect {
+        <<interface>>
+    }
+    class PoisonEffect
+    class LootItem {
+        <<interface>>
+    }
+    class LootBag~T extends LootItem~
+    class Item
+
+    GameSession "1" *-- "1..*" Room : rooms
+    GameSession "1" *-- "1" BattleLog : log
+    Room "1" *-- "0..*" Tile : tiles
+    Room "1" *-- "0..*" Trap : traps
+    GameSession "1" o-- "1..*" Hero : party
+    Hero "1" o-- "0..1" Weapon : equipped
+    Hero --> "1..*" Enemy : target
+    Hero ..> DamageCalculator : parameter
+    DamageCalculator --> RandomGenerator
+    Combatant <|.. AbstractCombatant
+    AbstractCombatant <|-- Hero
+    AbstractCombatant <|-- Enemy
+    AbstractCombatant <|-- TrainingDummy
+    AbstractCombatant o-- "0..*" StatusEffect : statuses
+    StatusEffect <|.. PoisonEffect
+    BattleEngine --> CombatLogger
+    BattleEngine ..> Skill
+    Skill <|.. AbstractSkill
+    AbstractSkill <|-- SlashSkill
+    AbstractSkill <|-- FireballSkill
+    AbstractSkill <|-- PoisonArrowSkill
+    AbstractSkill ..> SkillRule : dibaca via refleksi
+    BattleLog ..|> CombatLogger
+    LootItem <|.. Item
+    LootItem <|.. Weapon
+    LootBag o-- "0..*" LootItem
